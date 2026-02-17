@@ -1,0 +1,22 @@
+<h2>Dashboard</h2>
+
+<form action="/recycle" method="post">
+    <select name="material">
+        <option value="plastic">Plastic</option>
+        <option value="glass">Glass</option>
+        <option value="paper">Paper</option>
+        <option value="metal">Metal</option>
+    </select>
+    <input name="weight" placeholder="Вес">
+    <button>Сдать мусор</button>
+</form>
+
+<h3>Жители:</h3>
+
+{% for user in users %}
+<p>{{user.name}} — {{user.points}} coins</p>
+{% endfor %}
+
+<a href="/yard">Умный двор</a>
+<a href="/marketplace">Маркетплейс</a>
+<a href="/ranking">Рейтинг</a>

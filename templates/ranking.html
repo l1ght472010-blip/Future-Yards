@@ -1,0 +1,5 @@
+<h2>Рейтинг жителей</h2>
+
+{% for user in users %}
+<p>{{user.name}} — {{user.points}} coins</p>
+{% endfor %}
