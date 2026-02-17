@@ -1,6 +1,526 @@
-<h2>Вход (FaceID симуляция)</h2>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Future Yards</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
 
-<form method="post">
-    <input name="name" placeholder="Ваше имя">
-    <button>Войти</button>
-</form>
+        .auth-tab-button {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .auth-tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .auth-tab-button:hover {
+            color: var(--primary);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .password-requirements {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .password-requirements.show {
+            display: block;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .requirement-item.met {
+            color: var(--success, #10B981);
+        }
+
+        .requirement-item.unmet {
+            color: var(--danger, #EF4444);
+        }
+
+        .requirement-icon {
+            font-weight: bold;
+            min-width: 20px;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            padding: 0.5rem 0;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--light);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0.3rem 0;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            background: #EF4444;
+        }
+
+        .strength-fill.weak {
+            width: 33%;
+            background: #EF4444;
+        }
+
+        .strength-fill.medium {
+            width: 66%;
+            background: #F59E0B;
+        }
+
+        .strength-fill.strong {
+            width: 100%;
+            background: #10B981;
+        }
+
+        .strength-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.2rem;
+        }
+
+        .password-field-wrapper {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            padding: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        .form-group input[type="password"],
+        .form-group input[type="text"] {
+            padding-right: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="logo">
+                <span class="logo-icon">🏘️</span>
+                Future Yards
+            </div>
+            <nav>
+                <a href="/">На главную</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div style="max-width: 500px; margin: 4rem auto;">
+            <div class="card">
+                <h1 style="text-align: center; color: var(--primary); margin-bottom: 0.5rem;">Добро пожаловать! 👋</h1>
+                <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">
+                    Присоединитесь к сообществу Future Yards
+                </p>
+
+                {% if error %}
+                <div class="alert alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <button
+                        type="button"
+                        class="auth-tab-button {% if not mode or mode == 'login' %}active{% endif %}"
+                        onclick="switchTab('login')"
+                        id="login-tab">
+                        🔐 Вход
+                    </button>
+                    <button
+                        type="button"
+                        class="auth-tab-button {% if mode == 'register' %}active{% endif %}"
+                        onclick="switchTab('register')"
+                        id="register-tab">
+                        ✍️ Регистрация
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form
+                    method="post"
+                    id="login-form"
+                    class="auth-form {% if not mode or mode == 'login' %}active{% endif %}"
+                    onsubmit="return validateLoginForm()">
+
+                    <input type="hidden" name="mode" value="login">
+
+                    <div class="form-group">
+                        <label for="login-name">👤 Имя пользователя</label>
+                        <input
+                            type="text"
+                            id="login-name"
+                            name="name"
+                            placeholder="Ваше имя"
+                            minlength="2"
+                            maxlength="50"
+                            value="{{ name or '' }}"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="form-group password-field-wrapper">
+                        <label for="login-password">🔑 Пароль</label>
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            placeholder="Введите пароль"
+                            minlength="6"
+                            required
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('login-password')">
+                            👁️
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        Войти в систему
+                    </button>
+                </form>
+
+                <!-- Registration Form -->
+                <form
+                    method="post"
+                    id="register-form"
+                    class="auth-form {% if mode == 'register' %}active{% endif %}"
+                    onsubmit="return validateRegistrationForm()">
+
+                    <input type="hidden" name="mode" value="register">
+
+                    <div class="form-group">
+                        <label for="register-name">👤 Имя пользователя</label>
+                        <input
+                            type="text"
+                            id="register-name"
+                            name="name"
+                            placeholder="Выберите имя пользователя"
+                            minlength="2"
+                            maxlength="50"
+                            value="{{ name or '' }}"
+                            required
+                            autofocus
+                        >
+                        <small style="color: var(--text-light); margin-top: 0.3rem;">
+                            2-50 символов
+                        </small>
+                    </div>
+
+                    <div class="form-group password-field-wrapper">
+                        <label for="register-password">🔑 Пароль</label>
+                        <input
+                            type="password"
+                            id="register-password"
+                            name="password"
+                            placeholder="Минимум 6 символов"
+                            minlength="6"
+                            oninput="checkPasswordStrength()"
+                            required
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('register-password')">
+                            👁️
+                        </button>
+                    </div>
+
+                    <!-- Password Requirements -->
+                    <div class="password-requirements" id="password-requirements">
+                        <div class="password-strength">
+                            <div style="font-weight: 600; color: var(--text); font-size: 0.9rem; margin-bottom: 0.3rem;">
+                                Требования к паролю:
+                            </div>
+                            <div class="requirement-item" id="req-length">
+                                <span class="requirement-icon">✓</span>
+                                <span>Минимум 6 символов</span>
+                            </div>
+                            <div class="requirement-item" id="req-uppercase">
+                                <span class="requirement-icon">✓</span>
+                                <span>Прописные буквы (A-Z)</span>
+                            </div>
+                            <div class="requirement-item" id="req-digit">
+                                <span class="requirement-icon">✓</span>
+                                <span>Цифры (0-9)</span>
+                            </div>
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strength-fill"></div>
+                            </div>
+                            <div class="strength-text" id="strength-text">Слабый пароль</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group password-field-wrapper">
+                        <label for="register-password-confirm">🔑 Подтвердите пароль</label>
+                        <input
+                            type="password"
+                            id="register-password-confirm"
+                            name="password_confirm"
+                            placeholder="Повторите пароль"
+                            minlength="6"
+                            oninput="checkPasswordMatch()"
+                            required
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('register-password-confirm')">
+                            👁️
+                        </button>
+                    </div>
+
+                    <div id="password-match-error" style="display: none; color: var(--danger, #EF4444); font-size: 0.9rem; margin-bottom: 1rem;">
+                        ❌ Пароли не совпадают
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        Создать аккаунт
+                    </button>
+                </form>
+
+                <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <a href="/" class="btn btn-secondary" style="flex: 1; text-align: center;">Вернуться на главную</a>
+                </div>
+            </div>
+
+            <div style="background: var(--light); padding: 2rem; border-radius: 12px; margin-top: 2rem; text-align: center;">
+                <h3 style="margin-bottom: 1rem;">💡 Информация:</h3>
+                <ul style="text-align: left; color: var(--text-light); list-style: none;">
+                    <li>✓ Используйте безопасный пароль</li>
+                    <li>✓ Пароль должен содержать буквы и цифры</li>
+                    <li>✓ Сохраняйте пароль в надежном месте</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Future Yards — Умное сообщество</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+    <script>
+        function switchTab(tab) {
+            // Update tabs
+            document.getElementById('login-tab').classList.toggle('active', tab === 'login');
+            document.getElementById('register-tab').classList.toggle('active', tab === 'register');
+
+            // Update forms
+            document.getElementById('login-form').classList.toggle('active', tab === 'login');
+            document.getElementById('register-form').classList.toggle('active', tab === 'register');
+
+            // Update hidden form field
+            document.querySelectorAll('input[name="mode"]').forEach(input => {
+                input.value = tab;
+            });
+
+            // Focus appropriate field
+            if (tab === 'login') {
+                document.getElementById('login-name').focus();
+            } else {
+                document.getElementById('register-name').focus();
+            }
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('register-password').value;
+            const reqLength = document.getElementById('req-length');
+            const reqUppercase = document.getElementById('req-uppercase');
+            const reqDigit = document.getElementById('req-digit');
+            const strengthFill = document.getElementById('strength-fill');
+            const strengthText = document.getElementById('strength-text');
+            const requirements = document.getElementById('password-requirements');
+
+            // Show requirements when typing
+            if (password.length > 0) {
+                requirements.classList.add('show');
+            } else {
+                requirements.classList.remove('show');
+            }
+
+            // Check requirements
+            const hasLength = password.length >= 6;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasDigit = /\d/.test(password);
+
+            // Update requirement indicators
+            updateRequirement(reqLength, hasLength);
+            updateRequirement(reqUppercase, hasUppercase);
+            updateRequirement(reqDigit, hasDigit);
+
+            // Calculate strength
+            let strength = 0;
+            if (hasLength) strength++;
+            if (hasUppercase) strength++;
+            if (hasDigit) strength++;
+
+            // Update strength bar
+            strengthFill.className = 'strength-fill';
+            if (strength === 1) {
+                strengthFill.classList.add('weak');
+                strengthText.textContent = 'Слабый пароль';
+            } else if (strength === 2) {
+                strengthFill.classList.add('medium');
+                strengthText.textContent = 'Средний пароль';
+            } else if (strength === 3) {
+                strengthFill.classList.add('strong');
+                strengthText.textContent = 'Сильный пароль ✓';
+            } else {
+                strengthText.textContent = 'Слабый пароль';
+            }
+        }
+
+        function updateRequirement(element, met) {
+            element.className = 'requirement-item ' + (met ? 'met' : 'unmet');
+            const icon = element.querySelector('.requirement-icon');
+            icon.textContent = met ? '✓' : '✗';
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-password-confirm').value;
+            const errorMsg = document.getElementById('password-match-error');
+
+            if (confirm && password !== confirm) {
+                errorMsg.style.display = 'block';
+            } else {
+                errorMsg.style.display = 'none';
+            }
+        }
+
+        function validateLoginForm() {
+            const nameInput = document.getElementById('login-name');
+            const passwordInput = document.getElementById('login-password');
+
+            if (!nameInput.value.trim() || nameInput.value.trim().length < 2) {
+                alert('Имя пользователя должно содержать минимум 2 символа');
+                nameInput.focus();
+                return false;
+            }
+
+            if (!passwordInput.value) {
+                alert('Введите пароль');
+                passwordInput.focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        function validateRegistrationForm() {
+            const nameInput = document.getElementById('register-name');
+            const passwordInput = document.getElementById('register-password');
+            const confirmInput = document.getElementById('register-password-confirm');
+
+            // Validate name
+            if (!nameInput.value.trim() || nameInput.value.trim().length < 2) {
+                alert('Имя пользователя должно содержать минимум 2 символа');
+                nameInput.focus();
+                return false;
+            }
+
+            // Validate password
+            const password = passwordInput.value;
+            if (password.length < 6) {
+                alert('Пароль должен быть минимум 6 символов');
+                passwordInput.focus();
+                return false;
+            }
+
+            if (!/[A-Z]/.test(password)) {
+                alert('Пароль должен содержать прописные буквы (A-Z)');
+                passwordInput.focus();
+                return false;
+            }
+
+            if (!/\d/.test(password)) {
+                alert('Пароль должен содержать цифры (0-9)');
+                passwordInput.focus();
+                return false;
+            }
+
+            // Validate password confirmation
+            if (password !== confirmInput.value) {
+                alert('Пароли не совпадают');
+                confirmInput.focus();
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html>
