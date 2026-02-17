@@ -131,32 +131,8 @@
             margin-top: 0.2rem;
         }
 
-        .password-field-wrapper {
-            position: relative;
-            margin-bottom: 1rem;
-        }
-
-        .password-toggle {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--text-light);
-            font-size: 1.1rem;
-            padding: 0.5rem;
-            transition: color 0.2s;
-        }
-
-        .password-toggle:hover {
-            color: var(--primary);
-        }
-
-        .form-group input[type="password"],
-        .form-group input[type="text"] {
-            padding-right: 40px;
+        .auth-submit-btn {
+            margin-top: 1.5rem;
         }
     </style>
 </head>
@@ -242,7 +218,7 @@
                         >
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg auth-submit-btn">
                         Войти в систему
                     </button>
                 </form>
@@ -274,7 +250,7 @@
                         </small>
                     </div>
 
-                    <div class="form-group password-field-wrapper">
+                    <div class="form-group">
                         <label for="register-password">🔑 Пароль</label>
                         <input
                             type="password"
@@ -285,9 +261,6 @@
                             oninput="checkPasswordStrength()"
                             required
                         >
-                        <button type="button" class="password-toggle" onclick="togglePassword('register-password')">
-                            👁️
-                        </button>
                     </div>
 
                     <!-- Password Requirements -->
@@ -315,7 +288,7 @@
                         </div>
                     </div>
 
-                    <div class="form-group password-field-wrapper">
+                    <div class="form-group">
                         <label for="register-password-confirm">🔑 Подтвердите пароль</label>
                         <input
                             type="password"
@@ -326,16 +299,13 @@
                             oninput="checkPasswordMatch()"
                             required
                         >
-                        <button type="button" class="password-toggle" onclick="togglePassword('register-password-confirm')">
-                            👁️
-                        </button>
                     </div>
 
                     <div id="password-match-error" style="display: none; color: var(--danger, #EF4444); font-size: 0.9rem; margin-bottom: 1rem;">
                         ❌ Пароли не совпадают
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg auth-submit-btn">
                         Создать аккаунт
                     </button>
                 </form>
@@ -384,12 +354,6 @@
             } else {
                 document.getElementById('register-name').focus();
             }
-        }
-
-        function togglePassword(inputId) {
-            const input = document.getElementById(inputId);
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
         }
 
         function checkPasswordStrength() {
