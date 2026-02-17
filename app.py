@@ -74,6 +74,7 @@ def init_db():
         name TEXT UNIQUE,
         password TEXT,
         points INTEGER DEFAULT 0,
+        max_points INTEGER DEFAULT 0,
         avatar TEXT DEFAULT '👤',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
@@ -82,6 +83,12 @@ def init_db():
     # Add password column to existing table if it doesn't exist
     try:
         cur.execute("ALTER TABLE users ADD COLUMN password TEXT")
+    except:
+        pass  # Column already exists
+
+    # Add max_points column to existing table if it doesn't exist
+    try:
+        cur.execute("ALTER TABLE users ADD COLUMN max_points INTEGER DEFAULT 0")
     except:
         pass  # Column already exists
 
@@ -148,7 +155,7 @@ def get_current_user():
 
 def get_all_users_ranking():
     conn = get_db()
-    users = conn.execute("SELECT * FROM users ORDER BY points DESC LIMIT 10").fetchall()
+    users = conn.execute("SELECT * FROM users ORDER BY max_points DESC LIMIT 10").fetchall()
     conn.close()
     return users
 
@@ -290,6 +297,13 @@ def recycle():
         conn.execute(
             "UPDATE users SET points = points + ? WHERE id = ?",
             (points, user['id'])
+        )
+        # Update max_points if new total is higher
+        user_updated = conn.execute("SELECT points FROM users WHERE id = ?", (user['id'],)).fetchone()
+        current_points = user_updated['points']
+        conn.execute(
+            "UPDATE users SET max_points = ? WHERE id = ? AND max_points < ?",
+            (current_points, user['id'], current_points)
         )
         conn.commit()
         conn.close()

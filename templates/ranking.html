@@ -1,5 +1,214 @@
-<h2>Рейтинг жителей</h2>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейтинг - Future Yards</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="logo">
+                <span class="logo-icon">🏘️</span>
+                Future Yards
+            </div>
+            <nav>
+                <a href="/dashboard">Главная</a>
+                <a href="/marketplace">🛍️ Маркетплейс</a>
+                <a href="/yard">🌳 Двор</a>
+                <a href="/ranking">🏆 Рейтинг</a>
+                <button onclick="window.location.href='/logout'" class="logout">Выход</button>
+            </nav>
+        </div>
+    </header>
 
-{% for user in users %}
-<p>{{user.name}} — {{user.points}} coins</p>
-{% endfor %}
+    <main>
+        <!-- HEADER -->
+        <div class="card fade-in" style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 2.5rem;">🏆</div>
+                <div>
+                    <h1 style="margin-bottom: 0.5rem; color: var(--primary);">Лидерборд</h1>
+                    <p style="color: var(--text-light);">Рейтинг участников по количеству переработанных материалов</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 2rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); flex-wrap: wrap;">
+                <div class="stat">
+                    <div class="stat-value">{{ users|length }}</div>
+                    <div class="stat-label">Участников</div>
+                </div>
+                {% if users %}
+                <div class="stat">
+                    <div class="stat-value">{{ users[0].points }}</div>
+                    <div class="stat-label">Макс баллов</div>
+                </div>
+                {% endif %}
+                <div class="stat">
+                    <div class="stat-value">{{ users|length * 100 }}</div>
+                    <div class="stat-label">Всего баллов</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOP 3 PODIUM -->
+        {% if users %}
+        <div style="margin-bottom: 3rem;">
+            <h2 style="text-align: center; color: var(--text); margin-bottom: 2rem;">🥇 Топ-3 участников</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                {% for user in users[:3] %}
+                <div class="card" style="text-align: center; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: 10px; right: 10px; font-size: 2rem;">
+                        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}
+                    </div>
+                    
+                    <div class="user-avatar" style="width: 80px; height: 80px; margin: 0 auto 1rem; font-size: 2.5rem;">
+                        {{ user.avatar }}
+                    </div>
+                    
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem;">{{ user.name }}</h3>
+                    
+                    <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <div style="font-size: 2rem; color: var(--primary); font-weight: 700;">{{ user.points }}</div>
+                        <div style="color: var(--text-light); font-size: 0.9rem;">🪙 баллов</div>
+                    </div>
+                    
+                    <div style="color: var(--text-light); font-size: 0.85rem;">
+                        Ранг: <strong>#{{ loop.index }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- FULL RANKING -->
+        <div class="card fade-in">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">📊 Полный рейтинг участников</h2>
+
+            {% if users %}
+                <div class="leaderboard">
+                    {% for user in users %}
+                    <div class="leaderboard-item">
+                        <div class="rank {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% endif %}">
+                            #{{ loop.index }}
+                        </div>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ user.avatar }}</div>
+                            <div style="flex: 1;">
+                                <div class="user-name">{{ user.name }}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-light);">
+                                    {% if loop.index == 1 %}
+                                        👑 Лидер рейтинга
+                                    {% elif loop.index <= 5 %}
+                                        ⭐ Топ-5
+                                    {% elif loop.index <= 10 %}
+                                        📈 Быстро растущий
+                                    {% else %}
+                                        🌱 Начинающий
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="user-points">{{ user.points }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">баллов</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- STATISTICS -->
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem;">📈 Статистика</h3>
+                    
+                    <div class="grid grid-3" style="gap: 2rem;">
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.5rem;">Среднее баллов</div>
+                            <div style="font-size: 1.8rem; color: var(--primary); font-weight: 700;">
+                                {{ (users|map(attribute='points')|sum / users|length)|int }}
+                            </div>
+                        </div>
+
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.5rem;">Максимум баллов</div>
+                            <div style="font-size: 1.8rem; color: var(--success); font-weight: 700;">
+                                {{ users[0].points }}
+                            </div>
+                        </div>
+
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.5rem;">Всего баллов</div>
+                            <div style="font-size: 1.8rem; color: var(--secondary); font-weight: 700;">
+                                {{ users|map(attribute='points')|sum }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 3rem 2rem; color: var(--text-light);">
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">📭 Рейтинг пуст</p>
+                    <p>Будьте первым, кто начнет зарабатывать баллы!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ACHIEVEMENTS SECTION -->
+        <div class="card fade-in" style="margin-top: 3rem;">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">🏅 Достижения и награды</h2>
+
+            <div class="grid grid-3" style="gap: 1.5rem;">
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(251, 146, 60, 0.1) 0%, rgba(249, 115, 22, 0.1) 100%); border-radius: 10px; border-left: 4px solid #FB923C;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚀</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Стартер</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Заработайте первые 50 баллов</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%); border-radius: 10px; border-left: 4px solid #3B82F6;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">♻️</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Экоаджелист</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Переработайте 100 кг материалов</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 10px; border-left: 4px solid #10B981;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏆</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Лидер</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Займите 1-е место в рейтинге</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%); border-radius: 10px; border-left: 4px solid #A855F7;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎯</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Заядлый бронировщик</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Забронируйте 10 объектов</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(244, 63, 94, 0.1) 0%, rgba(239, 68, 68, 0.1) 100%); border-radius: 10px; border-left: 4px solid #EF4444;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛍️</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Коллекционер</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Купите 5 товаров в маркетплейсе</p>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(219, 39, 119, 0.1) 100%); border-radius: 10px; border-left: 4px solid #EC4899;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">⭐</div>
+                    <h4 style="color: var(--text); margin-bottom: 0.5rem;">Суперзвезда</h4>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Получите 1000 баллов</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK LINKS -->
+        <div style="margin-top: 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <a href="/dashboard" class="btn btn-primary" style="text-align: center; padding: 1rem;">← На главную</a>
+            <a href="/marketplace" class="btn btn-secondary" style="text-align: center; padding: 1rem;">🛍️ Маркетплейс</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Future Yards — Умное сообщество</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+// Prisma schema for Smart Yard
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum YardObjectType {
+  BIN
+  GAZEBO
+  LAMP
+  PLAYGROUND
+}
+
+enum ObjectStatus {
+  ACTIVE
+  MAINTENANCE
+  OFFLINE
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  password    String
+  coins       Int      @default(0)
+  achievements Json?   
+  createdAt   DateTime @default(now())
+  logs        ActivityLog[]
+}
+
+model YardObject {
+  id         Int           @id @default(autoincrement())
+  type       YardObjectType
+  status     ObjectStatus  @default(ACTIVE)
+  fillLevel  Float         @default(0.0) // 0..100
+  lightLevel Int           @default(0)
+  x          Float?        // position for map
+  y          Float?
+  meta       Json?
+  updatedAt  DateTime      @updatedAt
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  action    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+}

@@ -1,22 +1,194 @@
-<h2>Dashboard</h2>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления - Future Yards</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="logo">
+                <span class="logo-icon">🏘️</span>
+                Future Yards
+            </div>
+            <nav>
+                <a href="/dashboard">Главная</a>
+                <a href="/marketplace">🛍️ Маркетплейс</a>
+                <a href="/yard">🌳 Двор</a>
+                <a href="/ranking">🏆 Рейтинг</a>
+                <button onclick="window.location.href='/logout'" class="logout">Выход</button>
+            </nav>
+        </div>
+    </header>
 
-<form action="/recycle" method="post">
-    <select name="material">
-        <option value="plastic">Plastic</option>
-        <option value="glass">Glass</option>
-        <option value="paper">Paper</option>
-        <option value="metal">Metal</option>
-    </select>
-    <input name="weight" placeholder="Вес">
-    <button>Сдать мусор</button>
-</form>
+    <main>
+        <!-- USER PROFILE SECTION -->
+        <div class="card fade-in" style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="user-avatar" style="width: 80px; height: 80px; font-size: 2.5rem;">{{ user.avatar }}</div>
+                    <div>
+                        <h2 style="color: var(--text); margin-bottom: 0.5rem;">{{ user.name }}</h2>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Участник сообщества</p>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--primary);" data-stat="points">{{ user.points }}</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem;">🪙 Баллов</div>
+                </div>
+            </div>
 
-<h3>Жители:</h3>
+            <div class="card-stats" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                <div class="stat">
+                    <div class="stat-value" data-stat="recycling-count">0</div>
+                    <div class="stat-label">Сдач материалов</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" data-stat="recycling-weight">0</div>
+                    <div class="stat-label">Кг переработано</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ top_users|length }}</div>
+                    <div class="stat-label">В лидерборде</div>
+                </div>
+            </div>
+        </div>
 
-{% for user in users %}
-<p>{{user.name}} — {{user.points}} coins</p>
-{% endfor %}
+        <!-- RECYCLING FORM -->
+        <div class="grid grid-2" style="margin-bottom: 3rem;">
+            <div class="card fade-in">
+                <h2 style="color: var(--primary); margin-bottom: 1.5rem;">♻️ Сдать материалы</h2>
+                <form method="post" action="/recycle" onsubmit="return validateRecycleForm()">
+                    <div class="form-group">
+                        <label for="material">Тип материала</label>
+                        <select id="material" name="material" required style="padding: 0.75rem 1rem;">
+                            <option value="">-- Выберите материал --</option>
+                            <option value="plastic">🔵 Пластик (10 баллов/кг)</option>
+                            <option value="glass">🟢 Стекло (8 баллов/кг)</option>
+                            <option value="paper">📄 Бумага (5 баллов/кг)</option>
+                            <option value="metal">⚙️ Металл (12 баллов/кг)</option>
+                            <option value="cardboard">📦 Картон (6 баллов/кг)</option>
+                            <option value="aluminum">⚡ Алюминий (15 баллов/кг)</option>
+                        </select>
+                    </div>
 
-<a href="/yard">Умный двор</a>
-<a href="/marketplace">Маркетплейс</a>
-<a href="/ranking">Рейтинг</a>
+                    <div class="form-group">
+                        <label for="weight">Вес (килограммы)</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input 
+                                type="number" 
+                                id="weight"
+                                name="weight" 
+                                placeholder="Например: 2.5"
+                                step="0.1"
+                                min="0.1"
+                                max="1000"
+                                required
+                            >
+                            <span style="padding: 0.75rem 1rem; background: var(--light); border-radius: 8px; border: 2px solid var(--border); display: flex; align-items: center;">
+                                кг
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        ✓ Сдать материалы
+                    </button>
+                </form>
+
+                <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-light);">
+                    <strong>Курс обмена:</strong>
+                    <ul style="margin-top: 0.5rem; list-style: none;">
+                        <li>🌪️ Пластик: 10 баллов/кг</li>
+                        <li>🥃 Стекло: 8 баллов/кг</li>
+                        <li>📇 Бумага: 5 баллов/кг</li>
+                        <li>🔧 Металл: 12 баллов/кг</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TOP USERS -->
+            <div class="card fade-in">
+                <h2 style="color: var(--primary); margin-bottom: 1.5rem;">🏆 Лидеры</h2>
+                <div class="leaderboard" style="box-shadow: none; margin-top: 0;">
+                    {% for rank_user in top_users %}
+                    <div class="leaderboard-item" style="padding: 1rem;">
+                        <div class="rank {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% endif %}">
+                            #{{ loop.index }}
+                        </div>
+                        <div class="user-info" style="flex: 1;">
+                            <div class="user-avatar" style="width: 40px; height: 40px; font-size: 1.3rem;">{{ rank_user.avatar }}</div>
+                            <div class="user-name">{{ rank_user.name }}</div>
+                        </div>
+                        <div class="user-points">{{ rank_user.points }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <a href="/ranking" style="display: block; text-align: center; margin-top: 1.5rem; color: var(--primary); text-decoration: none; font-weight: 600;">
+                    Смотреть полный рейтинг →
+                </a>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div class="card fade-in">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">📋 История переработки</h2>
+            
+            {% if history %}
+                {% for item in history %}
+                <div class="history-item">
+                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                        {% if item.material == 'plastic' %}
+                            <span style="font-size: 1.5rem;">🔵</span>
+                            <span class="material-badge plastic">Пластик</span>
+                        {% elif item.material == 'glass' %}
+                            <span style="font-size: 1.5rem;">🟢</span>
+                            <span class="material-badge glass">Стекло</span>
+                        {% elif item.material == 'paper' %}
+                            <span style="font-size: 1.5rem;">📄</span>
+                            <span class="material-badge paper">Бумага</span>
+                        {% elif item.material == 'metal' %}
+                            <span style="font-size: 1.5rem;">⚙️</span>
+                            <span class="material-badge metal">Металл</span>
+                        {% elif item.material == 'cardboard' %}
+                            <span style="font-size: 1.5rem;">📦</span>
+                            <span class="material-badge cardboard">Картон</span>
+                        {% elif item.material == 'aluminum' %}
+                            <span style="font-size: 1.5rem;">⚡</span>
+                            <span class="material-badge aluminum">Алюминий</span>
+                        {% endif %}
+                        
+                        <div>
+                            <strong>{{ item.weight }} кг</strong>
+                            <span style="color: var(--text-light); font-size: 0.9rem;"> • {{ item.created_at[:10] }}</span>
+                        </div>
+                    </div>
+                    <div class="points-earned">{{ item.points }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 3rem 2rem; color: var(--text-light);">
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">📭 История пуста</p>
+                    <p>Сдайте свой первый материал, чтобы начать зарабатывать баллы!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- QUICK LINKS -->
+        <div style="margin-top: 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <a href="/marketplace" class="btn btn-secondary" style="text-align: center; padding: 1rem;">🛍️ Маркетплейс</a>
+            <a href="/yard" class="btn btn-primary" style="text-align: center; padding: 1rem;">🌳 Умный двор</a>
+            <a href="/ranking" class="btn btn-secondary" style="text-align: center; padding: 1rem;">🏆 Рейтинг</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Future Yards — Умное сообщество</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
